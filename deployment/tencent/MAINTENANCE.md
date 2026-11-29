@@ -83,3 +83,11 @@ python3 deployment/tencent/ops/tencent-headscale-verify.py --remote --server-nam
 ```
 
 Run that verifier from the repository on another machine for a public-path check. Keep credentials, private keys, runtime databases, environment files and backup archives outside Git; this repository records only nonsecret configuration templates and maintenance procedure/results.
+
+## Fail2Ban for SSH
+
+On 2026-11-29, Debian Fail2Ban `1.1.0-8` and the `python3-systemd` journal backend were installed. The [SSH jail settings](templates/90-tencent-sshd.local) are deployed at `/etc/fail2ban/jail.d/90-tencent-sshd.local`. The service starts at boot and reads the SSH systemd journal, including OpenSSH's `sshd-session` process. It bans a source for one hour after five matching failure events within ten minutes. Its nftables rules are scoped to TCP port `23546` for both IPv4 and IPv6.
+
+The configuration check passed. Synthetic SSH log entries confirmed that an invalid user is counted and a successful public key login is ignored. Adding and removing IPv4 and IPv6 documentation addresses confirmed that the firewall action uses the correct port and clears the ban. A fresh public-key SSH connection, the blog, and the public Headscale, DERP and STUN checks also passed. The private pre-install nftables snapshot is in `/var/backups/server-maintenance/fail2ban-20261129.7Mi6Gsjy/`.
+
+Use `sudo fail2ban-client status sshd` to view the jail. To clear a specific mistaken ban, use `sudo fail2ban-client set sshd unbanip ADDRESS` from an already authorized session or the Tencent console, replacing `ADDRESS` with the affected address.

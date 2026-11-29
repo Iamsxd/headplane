@@ -1,0 +1,11 @@
+[sshd]
+enabled = true
+backend = systemd
+journalmatch = _SYSTEMD_UNIT=ssh.service + _COMM=sshd + _COMM=sshd-session
+mode = normal
+port = 23546
+protocol = tcp
+banaction = nftables[type=multiport]
+maxretry = 5
+findtime = 10m
+bantime = 1h
